@@ -1,0 +1,269 @@
+{
+  "info": {
+    "name": "Kisan AI API",
+    "description": "Complete API collection for Kisan AI — Crop Disease & Solution Search with Hindi Voice Support\n\nBase URL: http://localhost:8000\n\nEndpoints:\n- GET  /              → Root check\n- GET  /health        → System health\n- GET  /search        → Search by query param\n- POST /search        → Search by JSON body\n- POST /voice         → STT only (audio → transcript)\n- POST /voice-search  → STT + Search in one shot\n- GET  /all           → All records\n- POST /init-db       → Create DB tables\n- POST /generate-embeddings → Fill missing embeddings",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🌐 General",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "Check if the API is running.\n\nExpected response:\n{\n  \"message\": \"This is Kisan AI API\"\n}"
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Check system health status.\n\nReturns:\n- status: 'healthy' or 'degraded'\n- model_loaded: embedding model status\n- database_connected: DB connection status\n- voice_model_loaded: Vosk STT model status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Search",
+      "item": [
+        {
+          "name": "Search GET — Hindi Query",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/search?q=टमाटर में कीड़े लग गए हैं",
+              "host": ["{{base_url}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "टमाटर में कीड़े लग गए हैं",
+                  "description": "Search query in Hindi or English"
+                }
+              ]
+            },
+            "description": "Search for crop solutions using a Hindi query.\nReturns array of up to 10 matching solutions."
+          }
+        },
+        {
+          "name": "Search GET — Pomegranate Sour",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/search?q=अनार खट्टे हैं",
+              "host": ["{{base_url}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "अनार खट्टे हैं"
+                }
+              ]
+            },
+            "description": "Search for pomegranate sour taste problem."
+          }
+        },
+        {
+          "name": "Search GET — English Query",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/search?q=tomato pest problem",
+              "host": ["{{base_url}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "tomato pest problem"
+                }
+              ]
+            },
+            "description": "Search using an English query. Crop names are auto-mapped to Hindi."
+          }
+        },
+        {
+          "name": "Search GET — No Crop (400 Error)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/search?q=पत्ते पीले हो रहे हैं",
+              "host": ["{{base_url}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "पत्ते पीले हो रहे हैं"
+                }
+              ]
+            },
+            "description": "Query without a crop name.\nExpected: 400 with message asking user to include crop name."
+          }
+        },
+        {
+          "name": "Search POST — Hindi JSON",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/search",
+              "host": ["{{base_url}}"],
+              "path": ["search"]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"गेहूं में दीमक लग गई है\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Search using POST with JSON body.\nReturns top 1 result."
+          }
+        },
+        {
+          "name": "Search POST — English JSON",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/search",
+              "host": ["{{base_url}}"],
+              "path": ["search"]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"wheat leaves turning yellow\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Search in English for wheat disease."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎤 Voice",
+      "item": [
+        {
+          "name": "Voice STT Only — Audio to Text",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/voice",
+              "host": ["{{base_url}}"],
+              "path": ["voice"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "audio",
+                  "type": "file",
+                  "src": "",
+                  "description": "WAV file (16-bit, mono, 16kHz recommended)"
+                }
+              ]
+            },
+            "description": "Transcribe Hindi audio to text using offline Vosk model.\nDoes NOT search — returns transcript only.\n\nHow to test:\n1. Record a WAV file saying e.g. 'टमाटर में कीड़े लग गए हैं'\n2. Select the file in the 'audio' field\n3. Send\n\nExpected response:\n{\n  \"transcript\": \"टमाटर में कीड़े लग गए हैं\",\n  \"success\": true\n}"
+          }
+        },
+        {
+          "name": "Voice Search — STT + Search (One Shot)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/voice-search",
+              "host": ["{{base_url}}"],
+              "path": ["voice-search"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "audio",
+                  "type": "file",
+                  "src": "",
+                  "description": "WAV file — will be transcribed and searched automatically"
+                }
+              ]
+            },
+            "description": "One-shot endpoint: Upload audio → STT → Search crop solutions.\n\nReturns transcript + top 1 result (same format as POST /search).\n\nExpected response (200):\n{\n  \"transcript\": \"आलू में अगेती झुलसा रोग है\",\n  \"result\": {\n    \"id\": 308,\n    \"problem\": \"आलू के पौधों पर झुलसा रोग लगा हैं...\",\n    \"solution\": \"कार्बेन्डाजिम 1.2 किग्रा...\",\n    \"cropname\": \"आलू\",\n    \"similarity_score\": 0.873,\n    \"search_method\": \"semantic_crop\",\n    \"detected_crop\": \"आलू\"\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin",
+      "item": [
+        {
+          "name": "Get All Crops",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/all",
+              "host": ["{{base_url}}"],
+              "path": ["all"]
+            },
+            "description": "Get all 1513 crop solutions from the database.\n⚠️ Large response — use only for debugging."
+          }
+        },
+        {
+          "name": "Init Database",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/init-db",
+              "host": ["{{base_url}}"],
+              "path": ["init-db"]
+            },
+            "description": "Create all database tables.\nRun once on a fresh setup."
+          }
+        },
+        {
+          "name": "Generate Embeddings",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/generate-embeddings",
+              "host": ["{{base_url}}"],
+              "path": ["generate-embeddings"]
+            },
+            "description": "Generate embeddings for any records that are missing them.\nSafe to run multiple times — skips records that already have embeddings."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ── Environment — NEVER commit secrets ──────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Database ─────────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── IDE ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Testing artifacts ────────────────────────────────────────────────────────
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+*.cover
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Vosk model — 157MB, too large for GitHub ─────────────────────────────────
+# Download from: https://alphacephei.com/vosk/models
+# Place folder named 'vosk-model-small-hi-0.22' in project root
+vosk-model-small-hi-0.22/
+vosk-model-*/
+
+# ── Sentence Transformer model cache ─────────────────────────────────────────
+.cache/
+
+# ── Kiro IDE ─────────────────────────────────────────────────────────────────
+.kiro/
+
+# ── Temporary / one-off scripts ──────────────────────────────────────────────
+test_*.py
+debug_*.py
+check_*.py
+migrate_*.py
+verify_*.py
